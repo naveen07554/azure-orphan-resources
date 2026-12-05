@@ -25,16 +25,38 @@ jobs:
       - name: Generate Azure Dashboard
         shell: bash
         run: |
+          echo "Collecting resource groups..."
           RG=$(az group list --query "length(@)" -o tsv)
-          RES=$(az resource list --query "length(@)" -o tsv)
-          VM=$(az vm list --query "length(@)" -o tsv)
-          DISK=$(az disk list --query "length([?diskState=='Unattached'])" -o tsv)
 
-          echo "## Azure FinOps Dashboard" >> "$GITHUB_STEP_SUMMARY"
+          echo "Collecting total resources..."
+          RES=$(az resource list --query "length(@)" -o tsv)
+
+          echo "Collecting virtual machines..."
+          VM=$(az resource list --resource-type Microsoft.Compute/virtualMachines --query "length(@)" -o tsv)
+
+          echo "Collecting managed disks..."
+          DISK=$(az resource list --resource-type Microsoft.Compute/disks --query "length(@)" -o tsv)
+
+          echo "Collecting network interfaces..."
+          NIC=$(az resource list --resource-type Microsoft.Network/networkInterfaces --query "length(@)" -o tsv)
+
+          echo "Collecting public IPs..."
+          PIP=$(az resource list --resource-type Microsoft.Network/publicIPAddresses --query "length(@)" -o tsv)
+
+          echo "Collecting storage accounts..."
+          SA=$(az resource list --resource-type Microsoft.Storage/storageAccounts --query "length(@)" -o tsv)
+
+          echo "# Azure Infrastructure Dashboard" >> "$GITHUB_STEP_SUMMARY"
+          echo "Generated: $(date -u)" >> "$GITHUB_STEP_SUMMARY"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "| Resource Type | Count |" >> "$GITHUB_STEP_SUMMARY"
           echo "|---|---:|" >> "$GITHUB_STEP_SUMMARY"
           echo "| Resource Groups | $RG |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Total Resources | $RES |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Virtual Machines | $VM |" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Unattached Disks | $DISK |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Managed Disks | $DISK |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Network Interfaces | $NIC |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Public IP Addresses | $PIP |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Storage Accounts | $SA |" >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Dashboard generated successfully."
