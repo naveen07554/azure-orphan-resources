@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
@@ -12,28 +13,20 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Check runner details
-        run: |
-          hostname
-          whoami
-          pwd
-
-      - name: Check Azure CLI
-        run: az --version
-
-      - name: List repository files
-        run: ls -la
-
-      - name: Generate sample report
-        run: |
-          echo "ResourceType,Count" > report.csv
-          echo "VirtualMachines,10" >> report.csv
-          echo "OrphanedDisks,5" >> report.csv
-
-      - name: Upload report
-        uses: actions/upload-artifact@v4
+      - name: Login to Azure using OIDC
+        uses: azure/login@v2
         with:
-          name: Azure-Report
-          path: report.csv
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Verify Azure connection
+        run: az account show --query state -o tsv
+
+      - name: Count Azure resource groups
+        run: az group list --query "length(@)" -o tsv
+
+      - name: Count Azure resources
+        run: az resource list --query "length(@)" -o tsv
