@@ -2,6 +2,8 @@ name: Azure Reporting Automation
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "0 15 * * *"
 
 permissions:
   id-token: write
