@@ -1,0 +1,39 @@
+name: Azure Reporting Automation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  azure-report:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check runner details
+        run: |
+          hostname
+          whoami
+          pwd
+
+      - name: Check Azure CLI
+        run: az --version
+
+      - name: List repository files
+        run: ls -la
+
+      - name: Generate sample report
+        run: |
+          echo "ResourceType,Count" > report.csv
+          echo "VirtualMachines,10" >> report.csv
+          echo "OrphanedDisks,5" >> report.csv
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Azure-Report
+          path: report.csv
