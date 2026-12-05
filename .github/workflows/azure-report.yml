@@ -22,11 +22,19 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
-      - name: Verify Azure connection
-        run: az account show --query state -o tsv
+      - name: Generate Azure Dashboard
+        shell: bash
+        run: |
+          RG=$(az group list --query "length(@)" -o tsv)
+          RES=$(az resource list --query "length(@)" -o tsv)
+          VM=$(az vm list --query "length(@)" -o tsv)
+          DISK=$(az disk list --query "length([?diskState=='Unattached'])" -o tsv)
 
-      - name: Count Azure resource groups
-        run: az group list --query "length(@)" -o tsv
-
-      - name: Count Azure resources
-        run: az resource list --query "length(@)" -o tsv
+          echo "## Azure FinOps Dashboard" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Resource Type | Count |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---:|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Resource Groups | $RG |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Total Resources | $RES |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Virtual Machines | $VM |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Unattached Disks | $DISK |" >> "$GITHUB_STEP_SUMMARY"
